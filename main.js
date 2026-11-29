@@ -243,14 +243,25 @@
   const fitSel = () => { select.style.width = (select.options[select.selectedIndex].text.length * 0.84 + 2).toFixed(1) + 'ch'; };
   fitSel(); select.addEventListener('change', fitSel);
   $$('[data-package]').forEach(a => a.addEventListener('click', fitSel));
-  form.addEventListener('submit', e => {
+  // Fallback if the form service is down: hand over to the visitor's email app.
+  const mailto = d => {
+    const body = [`Name: ${d.name}`, `Business: ${d.business || '-'}`, `Contact: ${d.contact}`, `Interested in: ${d.package}`, '', d.message || ''].join('\n');
+    location.href = `mailto:hello@shorefirestudio.com?subject=${encodeURIComponent('Quote request: ' + d.package)}&body=${encodeURIComponent(body)}`;
+    msg.textContent = "Our form's having a moment, so your email app should open with everything filled in. If not, email hello@shorefirestudio.com.";
+  };
+  const send = $('.send', form);
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    const d = new FormData(form);
-    if (!d.get('name') || !d.get('contact')) { msg.textContent = 'Just need your name and a way to reach you.'; return; }
-    // TODO before launch: send to a form service. For now, hand over to the visitor's email app.
-    const body = [`Name: ${d.get('name')}`, `Business: ${d.get('business') || '-'}`, `Contact: ${d.get('contact')}`, `Interested in: ${d.get('package')}`, '', d.get('message') || ''].join('\n');
-    location.href = `mailto:hello@shorefirestudio.com?subject=${encodeURIComponent('Quote request: ' + d.get('package'))}&body=${encodeURIComponent(body)}`;
-    msg.textContent = 'Your email app should open with everything filled in. If not, email hello@shorefirestudio.com.';
+    const d = Object.fromEntries(new FormData(form));
+    if (!d.name || !d.contact) { msg.textContent = 'Just need your name and a way to reach you.'; return; }
+    send.disabled = true; msg.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
+      if (!r.ok) throw new Error(r.status);
+      form.reset(); $$('input', form).forEach(fit); fitSel();
+      msg.textContent = `Thanks ${d.name.split(' ')[0]}, that's with us. We'll be in touch within one working day.`;
+    } catch { mailto(d); }
+    finally { send.disabled = false; }
   });
 
   // ---- FAQ: one open at a time, animated open and shut ----
