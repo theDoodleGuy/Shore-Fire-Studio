@@ -16,7 +16,7 @@ Do the steps in order. About 20 minutes in total.
 4. Back in Cloudflare, click **Add records and enable**. This adds the MX/SPF records for you.
 5. Test: email `hello@shorefirestudio.com` from another account. It should land in your inbox.
 
-> Email Routing only **receives**. When you reply from Gmail, the customer sees your Gmail address. See "Later" below if you want replies to come *from* hello@.
+> Email Routing only **receives**. When you reply from Gmail, the customer sees your Gmail address. Step 7 below sets up replying *as* hello@.
 
 ## 2. Get the code onto `main`
 
@@ -60,6 +60,46 @@ If the form ever fails, visitors automatically fall back to their own email app,
 
 ---
 
+## 7. Reply as hello@shorefirestudio.com from Gmail (free, ~20 min)
+
+Email Routing (step 1) only *receives*. To *send* as hello@ you need an outgoing mail server (SMTP). **Brevo**'s free plan provides one: about 300 emails a day, plenty for replies. (That figure is from a 2026 guide, so check Brevo's pricing page.) Gmail then sends through Brevo, so customers see `hello@shorefirestudio.com` and it passes spam checks.
+
+Email Routing, the website form and your Gmail inbox all stay as they are. Needs step 1 done first.
+
+### A. Brevo: create an account and prove you own the domain
+1. Sign up free at brevo.com. Skip any marketing or "import contacts" prompts.
+2. Go to **Senders, Domains & Dedicated IPs → Domains → Add a domain** and enter `shorefirestudio.com`.
+3. Brevo shows DNS records to add: a `brevo-code` TXT, DKIM records, and possibly a DMARC record.
+   - If it offers **"Authenticate with Cloudflare"** (automatic set-up), use that.
+   - Otherwise, add each record in Cloudflare (**shorefirestudio.com → DNS → Records → Add record**). Set any CNAME records to **DNS only** (grey cloud).
+4. **SPF:** if Brevo asks for an SPF record, **edit the existing one** that Email Routing created (it starts `v=spf1 include:_spf.mx.cloudflare.net`). Don't add a second one, because a domain may only have one SPF record. Add `include:spf.brevo.com` before the `~all` at the end.
+5. **DMARC:** if there's no `_dmarc` TXT record yet, add one. Name: `_dmarc`, content: `v=DMARC1; p=none; rua=mailto:hello@shorefirestudio.com`.
+6. Back in Brevo, click **Authenticate**. DNS changes on Cloudflare usually show up within minutes.
+7. Go to **Senders → Add a sender**: name `Shore Fire Studio`, email `hello@shorefirestudio.com`.
+
+### B. Brevo: get your SMTP login
+1. Go to **SMTP & API → SMTP** tab.
+2. Note the **server** (`smtp-relay.brevo.com`), **port** (`587`) and **login** (looks like `xxxxx@smtp-brevo.com`).
+3. **Generate a new SMTP key** and copy it. This is the password, and Brevo only shows it once.
+
+### C. Gmail: add hello@ as a "Send mail as" address (do this on a computer)
+1. Gmail → cog icon → **See all settings → Accounts and Import → Send mail as → Add another email address**.
+2. Name: `Shore Fire Studio` (or your name). Email: `hello@shorefirestudio.com`. Leave "Treat as an alias" ticked → **Next**.
+3. SMTP server: `smtp-relay.brevo.com`, port `587`, username: your Brevo **login**, password: the **SMTP key**, and choose **TLS** → **Add account**.
+4. Gmail emails a confirmation code to hello@. Email Routing forwards it to your Gmail. Enter the code.
+5. Still in **Accounts and Import**, set **"When replying to a message"** to **Reply from the same address the message was sent to**. Optionally click **make default** next to hello@ so new emails start from it too.
+
+### D. Test
+- Send an email from hello@ to a *different* account (a friend, or your partner's) and check that it arrives in their inbox, not spam, showing hello@.
+- For a deliverability score out of 10, send one to the address mail-tester.com gives you. Aim for 9 or more.
+- On your phone, the Gmail app picks this up automatically: tap the **From** line when writing an email to choose hello@.
+
+### Other options (not needed if the above works)
+- **All-Cloudflare:** Cloudflare's own Email Service has an SMTP server you could use instead of Brevo. It needs the Workers Paid plan (about $5/month) and was still in beta in late 2026.
+- **Google Workspace (about £7+/user/month):** a proper Gmail mailbox on your domain. It replaces Email Routing, so the website form would need rewiring to send another way (ask Claude). Worth it once you have staff or want shared mailboxes.
+
+---
+
 ## Later: content to add after launch
 
 The site launches without these. Here's what each needs.
@@ -74,11 +114,3 @@ The site launches without these. Here's what each needs.
 | **Social links** | Footer | Confirm the Instagram and Facebook handles exist | Currently links to `/shorefirestudio` on both. |
 
 To update anything: change the file, commit and push to `main`. Cloudflare redeploys in about 30 seconds.
-
-## Later: sending email as hello@
-
-If you want replies to come *from* hello@shorefirestudio.com:
-- **Free:** Zoho Mail free plan (1 domain, up to 5 users). Replaces Email Routing for that address.
-- **Paid (~£7/user/month):** Google Workspace. Gmail you already know, on your domain.
-
-Either way, you'd turn off Email Routing for `hello@` and add that provider's MX records. The quote form keeps working as long as one Email Routing address and verified destination remain. If you switch fully, ask Claude to change the form's sender.
