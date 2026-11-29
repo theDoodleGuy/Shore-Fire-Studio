@@ -66,7 +66,7 @@ The site launches without these. Here's what each needs.
 
 | What | Where on the site | What to supply | Notes |
 |---|---|---|---|
-| **Prices** | Packages section (`index.html`, `.b-price`) | Three numbers + a care-plan price | See `docs/PRICING.md`. Currently shows "Fixed price · quoted after a chat". |
+| **Prices** | Packages section (`index.html`, `.b-price`) | Done (Nov 2026) | Review every 6 months. See `docs/PRICING.md`. |
 | **Builder project photos** | Work reel (`assets/work/`) | 2 images per project: desktop screenshot (`*-d.jpg`, ~1600px wide) and phone screenshot (`*-m.jpg`, ~800px tall) | Same naming as the existing ones. Compress to under 300 KB each (squoosh.app). |
 | **Solent photography** | Hero / local section | 3 to 6 landscape shots, ~2400px wide, graded to the Signal palette (midnight, sodium orange, paper) | Your own shots, or commission a local photographer. Avoid stock: being local is your selling point. |
 | **Final mark and wordmark** | `assets/*.svg`, inline SVGs in `index.html` | Clean vector SVGs once redrawn | Drop-in replacements. Keep the same file names. |

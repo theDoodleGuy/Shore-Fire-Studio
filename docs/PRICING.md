@@ -131,4 +131,4 @@ Hand in your notice when all three are true:
 
 ## Next step
 
-Ask Claude to put these prices on the site and add the AI Partner plan as a fourth package. It's a quick change.
+Done: these prices and the AI Partner plan are on the site. Revisit after your first 3 to 5 clients.

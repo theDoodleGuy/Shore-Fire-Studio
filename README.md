@@ -16,7 +16,7 @@ Storefront site for Shore Fire Studio: web design and AI mentoring for small bus
 - `assets/` — cut-circle S marks (construction drafts) and favicon
 
 ## Before launch
-- [ ] Set package prices (currently "Fixed price, quoted after a chat"). See `docs/PRICING.md`
+- [x] Set package prices (Launch £595, Showcase £1,450, Kickstart £495, Partner £95/mo, care £30/mo). Reasoning in `docs/PRICING.md`
 - [x] Hook the quote form to a form service (Cloudflare Worker + Email Routing)
 - [ ] Set up `hello@shorefirestudio.com` (Email Routing, step 1 of `docs/LAUNCH.md`)
 - [ ] Replace work placeholder with the builder project photos
