@@ -1,0 +1,21 @@
+// Cloudflare Workers config. Cloudflare reads this on every deploy from GitHub.
+// See docs/LAUNCH.md for the one-time dashboard set-up.
+{
+  "name": "shore-fire-studio",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    // The site lives at the repo root; .assetsignore keeps repo files private.
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // Free: can only send to verified Email Routing destinations (your own inbox).
+  "send_email": [{ "name": "MAILER" }],
+  "routes": [
+    { "pattern": "shorefirestudio.com", "custom_domain": true },
+    { "pattern": "www.shorefirestudio.com", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+  // Secret set in the dashboard (never in this file): CONTACT_TO = the inbox that receives quotes.
+}

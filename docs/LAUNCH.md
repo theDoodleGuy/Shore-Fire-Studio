@@ -1,0 +1,116 @@
+# Launch guide: shorefirestudio.com on Cloudflare
+
+Everything here is on Cloudflare's free plan. Total running cost: £0/month (you already pay for the domain).
+
+**How it works:** the site is hosted as a Cloudflare Worker with static assets. Cloudflare serves the HTML/CSS/JS straight from this repo. Only the quote form runs code (`worker/index.js`): it emails each enquiry to your inbox via Cloudflare Email Routing. Every push to `main` redeploys automatically.
+
+Do the steps in order. About 20 minutes in total.
+
+---
+
+## 1. Set up hello@shorefirestudio.com (Email Routing, ~5 min)
+
+1. Cloudflare dashboard → click **shorefirestudio.com** → left menu **Email → Email Routing** → **Get started**.
+2. Custom address: `hello` → Destination: your personal inbox (e.g. your Gmail) → **Create and continue**.
+3. Open the verification email Cloudflare sends to that inbox and click the link.
+4. Back in Cloudflare, click **Add records and enable**. This adds the MX/SPF records for you.
+5. Test: email `hello@shorefirestudio.com` from another account. It should land in your inbox.
+
+> Email Routing only **receives**. When you reply from Gmail, the customer sees your Gmail address. Step 7 below sets up replying *as* hello@.
+
+## 2. Get the code onto `main`
+
+The work is on branch `ccr-07242b2f-wy2xq5`. Merge it into `main` (ask Claude to open a PR, or merge on GitHub).
+
+## 3. Deploy the site (~5 min)
+
+1. Cloudflare dashboard (account home) → **Compute (Workers) → Workers & Pages → Create** → **Import a repository**.
+2. Connect GitHub if asked, then pick **theDoodleGuy/Shore-Fire-Studio**.
+3. Settings:
+   - Project name: `shore-fire-studio`
+   - Production branch: `main`
+   - Build command: *(leave empty)*
+   - Deploy command: `npx wrangler deploy` (the default)
+4. **Deploy**. It reads `wrangler.jsonc` and attaches `shorefirestudio.com` and `www.shorefirestudio.com` automatically.
+
+**If the deploy fails on the domains:** an old DNS record (parking page, old host) is in the way. Go to **shorefirestudio.com → DNS → Records**, delete any `A`, `AAAA` or `CNAME` record for `shorefirestudio.com` or `www`. **Don't touch the MX/TXT records** that Email Routing added. Then hit **Retry deployment**.
+
+## 4. Tell the form where to send enquiries (~2 min)
+
+1. Workers & Pages → **shore-fire-studio → Settings → Variables and Secrets → Add**.
+2. Type: **Secret**. Name: `CONTACT_TO`. Value: the same inbox you verified in step 1.
+3. **Deploy**.
+
+It's a secret so your personal email never appears in the public repo. It must be a *verified destination* from step 1, or the email won't send.
+
+## 5. Check it's live
+
+- [ ] https://shorefirestudio.com loads (padlock shows, HTTPS is automatic)
+- [ ] https://www.shorefirestudio.com loads too
+- [ ] Fill in the quote form → "Thanks …, that's with us" → email arrives (check spam the first time and mark "not spam")
+- [ ] Hit reply on that email → it addresses the customer (when they gave an email)
+
+If the form ever fails, visitors automatically fall back to their own email app, so you never lose an enquiry.
+
+## 6. Nice free extras (optional, 2 min each)
+
+- **Web Analytics:** Workers & Pages → shore-fire-studio → **Metrics**, or dashboard → **Analytics & Logs → Web Analytics → Add a site**. Privacy-friendly, no cookie banner needed.
+- **Spam:** the form has a hidden honeypot field that catches most bots. If spam still gets through, add **Turnstile** (free). Ask Claude, it's a small change.
+- **Google Business Profile + Search Console:** add the site to both. This is the biggest "get found" win for a local business.
+
+---
+
+## 7. Reply as hello@shorefirestudio.com from Gmail (free, ~20 min)
+
+Email Routing (step 1) only *receives*. To *send* as hello@ you need an outgoing mail server (SMTP). **Brevo**'s free plan provides one: about 300 emails a day, plenty for replies. (That figure is from a 2026 guide, so check Brevo's pricing page.) Gmail then sends through Brevo, so customers see `hello@shorefirestudio.com` and it passes spam checks.
+
+Email Routing, the website form and your Gmail inbox all stay as they are. Needs step 1 done first.
+
+### A. Brevo: create an account and prove you own the domain
+1. Sign up free at brevo.com. Skip any marketing or "import contacts" prompts.
+2. Go to **Senders, Domains & Dedicated IPs → Domains → Add a domain** and enter `shorefirestudio.com`.
+3. Brevo shows DNS records to add: a `brevo-code` TXT, DKIM records, and possibly a DMARC record.
+   - If it offers **"Authenticate with Cloudflare"** (automatic set-up), use that.
+   - Otherwise, add each record in Cloudflare (**shorefirestudio.com → DNS → Records → Add record**). Set any CNAME records to **DNS only** (grey cloud).
+4. **SPF:** if Brevo asks for an SPF record, **edit the existing one** that Email Routing created (it starts `v=spf1 include:_spf.mx.cloudflare.net`). Don't add a second one, because a domain may only have one SPF record. Add `include:spf.brevo.com` before the `~all` at the end.
+5. **DMARC:** if there's no `_dmarc` TXT record yet, add one. Name: `_dmarc`, content: `v=DMARC1; p=none; rua=mailto:hello@shorefirestudio.com`.
+6. Back in Brevo, click **Authenticate**. DNS changes on Cloudflare usually show up within minutes.
+7. Go to **Senders → Add a sender**: name `Shore Fire Studio`, email `hello@shorefirestudio.com`.
+
+### B. Brevo: get your SMTP login
+1. Go to **SMTP & API → SMTP** tab.
+2. Note the **server** (`smtp-relay.brevo.com`), **port** (`587`) and **login** (looks like `xxxxx@smtp-brevo.com`).
+3. **Generate a new SMTP key** and copy it. This is the password, and Brevo only shows it once.
+
+### C. Gmail: add hello@ as a "Send mail as" address (do this on a computer)
+1. Gmail → cog icon → **See all settings → Accounts and Import → Send mail as → Add another email address**.
+2. Name: `Shore Fire Studio` (or your name). Email: `hello@shorefirestudio.com`. Leave "Treat as an alias" ticked → **Next**.
+3. SMTP server: `smtp-relay.brevo.com`, port `587`, username: your Brevo **login**, password: the **SMTP key**, and choose **TLS** → **Add account**.
+4. Gmail emails a confirmation code to hello@. Email Routing forwards it to your Gmail. Enter the code.
+5. Still in **Accounts and Import**, set **"When replying to a message"** to **Reply from the same address the message was sent to**. Optionally click **make default** next to hello@ so new emails start from it too.
+
+### D. Test
+- Send an email from hello@ to a *different* account (a friend, or your partner's) and check that it arrives in their inbox, not spam, showing hello@.
+- For a deliverability score out of 10, send one to the address mail-tester.com gives you. Aim for 9 or more.
+- On your phone, the Gmail app picks this up automatically: tap the **From** line when writing an email to choose hello@.
+
+### Other options (not needed if the above works)
+- **All-Cloudflare:** Cloudflare's own Email Service has an SMTP server you could use instead of Brevo. It needs the Workers Paid plan (about $5/month) and was still in beta in late 2026.
+- **Google Workspace (about £7+/user/month):** a proper Gmail mailbox on your domain. It replaces Email Routing, so the website form would need rewiring to send another way (ask Claude). Worth it once you have staff or want shared mailboxes.
+
+---
+
+## Later: content to add after launch
+
+The site launches without these. Here's what each needs.
+
+| What | Where on the site | What to supply | Notes |
+|---|---|---|---|
+| **Prices** | Packages section (`index.html`, `.b-price`) | Done (Nov 2026) | Review every 6 months. See `docs/PRICING.md`. |
+| **Builder project photos** | Work reel (`assets/work/`) | 2 images per project: desktop screenshot (`*-d.jpg`, ~1600px wide) and phone screenshot (`*-m.jpg`, ~800px tall) | Same naming as the existing ones. Compress to under 300 KB each (squoosh.app). |
+| **Solent photography** | Hero / local section | 3 to 6 landscape shots, ~2400px wide, graded to the Signal palette (midnight, sodium orange, paper) | Your own shots, or commission a local photographer. Avoid stock: being local is your selling point. |
+| **Final mark and wordmark** | `assets/*.svg`, inline SVGs in `index.html` | Clean vector SVGs once redrawn | Drop-in replacements. Keep the same file names. |
+| **Testimonials** | (new section) | 2 or 3 short quotes with name, trade and town | Ask your first clients. See the "founding client" idea in PRICING.md. |
+| **Social links** | Footer | Confirm the Instagram and Facebook handles exist | Currently links to `/shorefirestudio` on both. |
+
+To update anything: change the file, commit and push to `main`. Cloudflare redeploys in about 30 seconds.
