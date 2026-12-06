@@ -243,25 +243,65 @@
   const fitSel = () => { select.style.width = (select.options[select.selectedIndex].text.length * 0.84 + 2).toFixed(1) + 'ch'; };
   fitSel(); select.addEventListener('change', fitSel);
   $$('[data-package]').forEach(a => a.addEventListener('click', fitSel));
+  // Email address is assembled here so scrapers reading the HTML don't find it.
+  const MAIL = ['hello', 'shorefirestudio.com'].join('@');
+  $$('[data-mail]').forEach(a => { a.href = 'mailto:' + MAIL; a.textContent = MAIL; });
+
   // Fallback if the form service is down: hand over to the visitor's email app.
   const mailto = d => {
     const body = [`Name: ${d.name}`, `Business: ${d.business || '-'}`, `Contact: ${d.contact}`, `Interested in: ${d.package}`, '', d.message || ''].join('\n');
-    location.href = `mailto:hello@shorefirestudio.com?subject=${encodeURIComponent('Quote request: ' + d.package)}&body=${encodeURIComponent(body)}`;
-    msg.textContent = "Our form's having a moment, so your email app should open with everything filled in. If not, email hello@shorefirestudio.com.";
+    location.href = `mailto:${MAIL}?subject=${encodeURIComponent('Quote request: ' + d.package)}&body=${encodeURIComponent(body)}`;
+    msg.textContent = `Our form's having a moment, so your email app should open with everything filled in. If not, email ${MAIL}.`;
   };
+
+  // Bot check: Cloudflare Turnstile, loaded only once someone starts on the form.
+  const t0 = Date.now();
+  const siteKey = ($('meta[name="turnstile-sitekey"]') || {}).content || '';
+  let tsId = null, tsToken = '', tsFailed = false, tsWaiters = [];
+  const tsDone = tok => { tsToken = tok; tsWaiters.splice(0).forEach(f => f(tok)); };
+  const loadTurnstile = () => {
+    if (!siteKey || window.turnstile || $('#ts-js')) return;
+    window.onTurnstileLoad = () => {
+      tsId = turnstile.render('#ts', {
+        sitekey: siteKey, theme: 'dark', appearance: 'interaction-only', action: 'quote',
+        callback: tsDone, 'expired-callback': () => { tsToken = ''; }, 'error-callback': () => { tsFailed = true; tsDone(''); },
+      });
+    };
+    const s = document.createElement('script');
+    s.id = 'ts-js'; s.async = true; s.defer = true;
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad';
+    s.onerror = () => { tsFailed = true; tsDone(''); };   // blocked or offline: don't leave the visitor waiting
+    document.head.appendChild(s);
+  };
+  const getToken = () => {
+    if (!siteKey || tsFailed) return Promise.resolve('');
+    if (tsToken) return Promise.resolve(tsToken);
+    loadTurnstile();
+    return Promise.race([new Promise(r => tsWaiters.push(r)), new Promise(r => setTimeout(() => r(''), 10000))]);
+  };
+  form.addEventListener('focusin', loadTurnstile, { once: true });
+
   const send = $('.send', form);
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(form));
     if (!d.name || !d.contact) { msg.textContent = 'Just need your name and a way to reach you.'; return; }
-    send.disabled = true; msg.textContent = 'Sending…';
+    send.disabled = true; msg.textContent = siteKey && !tsToken ? 'Just checking you’re human…' : 'Sending…';
     try {
-      const r = await fetch('/api/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
+      const token = await getToken();
+      if (siteKey && !token) { mailto(d); return; }   // check couldn't run (blocker, network): email app instead, so no enquiry is lost
+      msg.textContent = 'Sending…';
+      const r = await fetch('/api/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...d, token, elapsed: Date.now() - t0 }) });
+      if (r.status === 429) { msg.textContent = 'Easy, tiger. Give it a minute and try again.'; return; }
+      if (r.status === 403) { mailto(d); return; }
       if (!r.ok) throw new Error(r.status);
       form.reset(); $$('input', form).forEach(fit); fitSel();
       msg.textContent = `Thanks ${d.name.split(' ')[0]}, that's with us. We'll be in touch within one working day.`;
     } catch { mailto(d); }
-    finally { send.disabled = false; }
+    finally {
+      send.disabled = false;
+      if (tsId !== null) { tsToken = ''; turnstile.reset(tsId); }
+    }
   });
 
   // ---- FAQ: one open at a time, animated open and shut ----

@@ -55,7 +55,7 @@ If the form ever fails, visitors automatically fall back to their own email app,
 ## 6. Nice free extras (optional, 2 min each)
 
 - **Web Analytics:** Workers & Pages → shore-fire-studio → **Metrics**, or dashboard → **Analytics & Logs → Web Analytics → Add a site**. Privacy-friendly, no cookie banner needed.
-- **Spam:** the form has a hidden honeypot field that catches most bots. If spam still gets through, add **Turnstile** (free). Ask Claude, it's a small change.
+- **Spam:** see step 8. The form already blocks most bots; Turnstile adds Cloudflare's human check on top.
 - **Google Business Profile + Search Console:** add the site to both. This is the biggest "get found" win for a local business.
 
 ---
@@ -100,6 +100,36 @@ Email Routing, the website form and your Gmail inbox all stay as they are. Needs
 
 ---
 
+## 8. Switch on Cloudflare Turnstile, the human check (free, ~5 min)
+
+The form already has these protections built in, with nothing to set up:
+- **Same-site check:** only posts from shorefirestudio.com pages are accepted.
+- **Rate limit:** at most 3 submissions a minute from one IP address.
+- **Honeypot:** a hidden field that bots fill in and people never see.
+- **Speed trap:** anything submitted within 2.5 seconds of the page loading is a bot.
+- **Link filter:** messages with more than one web link are dropped.
+
+Bots caught by these are told "sent!" so they don't adapt, but nothing reaches your inbox. Your email address is also hidden from scrapers: it's put together by the page's code, so it never appears in the HTML.
+
+**Turnstile** is Cloudflare's free, usually invisible "are you human?" check. Turn it on if spam still gets through, or now for peace of mind. **Do the steps in this order.** If the secret is added before the site key is live, every enquiry gets refused and visitors are sent to their email app instead.
+
+1. Cloudflare dashboard → **Turnstile** (left menu, under Application security / Protect) → **Add widget**.
+2. Widget name: `Quote form`. Hostnames: `shorefirestudio.com` and `www.shorefirestudio.com`. Widget mode: **Managed**. Leave the other settings at their defaults → **Create**.
+3. Copy the **Site key** (public) and the **Secret key** (private).
+4. **Site key:** in `index.html`, put it in this line, then commit and push to `main` (or ask Claude):
+   `<meta name="turnstile-sitekey" content="PASTE-SITE-KEY-HERE">`
+5. Wait for the deploy to finish (about a minute). Workers & Pages → shore-fire-studio → **Deployments**.
+6. **Secret key:** Workers & Pages → shore-fire-studio → **Settings → Variables and Secrets → Add** → type **Secret**, name `TURNSTILE_SECRET`, value: the secret key → **Deploy**.
+7. Test the form again (step 5's checklist). Most visitors never see a challenge. If Cloudflare is unsure, a small checkbox appears under the Send button.
+
+**How it fails safely:**
+- If Turnstile can't load for a visitor (an ad blocker, for example), the form opens their email app instead, so no enquiry is lost.
+- If Cloudflare's checking service is down, the enquiry still goes through. The other protections still apply.
+
+**To turn it off:** delete the `TURNSTILE_SECRET` secret first, then empty the site key in `index.html`.
+
+---
+
 ## Later: content to add after launch
 
 The site launches without these. Here's what each needs.
@@ -107,7 +137,7 @@ The site launches without these. Here's what each needs.
 | What | Where on the site | What to supply | Notes |
 |---|---|---|---|
 | **Prices** | Packages section (`index.html`, `.b-price`) | Done (Nov 2026) | Review every 6 months. See `docs/PRICING.md`. |
-| **Builder project photos** | Work reel (`assets/work/`) | 2 images per project: desktop screenshot (`*-d.jpg`, ~1600px wide) and phone screenshot (`*-m.jpg`, ~800px tall) | Same naming as the existing ones. Compress to under 300 KB each (squoosh.app). |
+| **Builder project photos** | Work reel (`assets/work/`) | 2 images per project: desktop screenshot (`*-d.jpg`, ~1600px wide) and phone screenshot (`*-m.jpg`, ~800px tall) | Same naming as the existing ones (desktop 1200×750, phone 420×840). Then run `python3 tools/optimise-images.py` to make the fast WebP versions, and copy an existing project's `<picture>` block in `index.html` for a new project. Or ask Claude. |
 | **Solent photography** | Hero / local section | 3 to 6 landscape shots, ~2400px wide, graded to the Signal palette (midnight, sodium orange, paper) | Your own shots, or commission a local photographer. Avoid stock: being local is your selling point. |
 | **Final mark and wordmark** | `assets/*.svg`, inline SVGs in `index.html` | Clean vector SVGs once redrawn | Drop-in replacements. Keep the same file names. |
 | **Testimonials** | (new section) | 2 or 3 short quotes with name, trade and town | Ask your first clients. See the "founding client" idea in PRICING.md. |

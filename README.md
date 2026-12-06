@@ -10,8 +10,12 @@ Storefront site for Shore Fire Studio: web design and AI mentoring for small bus
 - `index.html` — single page: hero, services, packages, work, how it works, local area, FAQ, contact
 - `styles.css` — design tokens from the approved Shore Fire design system (Signal palette, Unbounded + Instrument Sans)
 - `main.js` — mobile menu, package-to-form preselect, quote form (posts to `/api/quote`, falls back to email app)
-- `worker/index.js` — handles `/api/quote` and emails enquiries via Cloudflare Email Routing
+- `worker/index.js` — handles `/api/quote`: bot checks (same-site, rate limit, honeypot, speed trap, link filter, optional Turnstile), then emails the enquiry via Cloudflare Email Routing
 - `wrangler.jsonc` — Cloudflare config (domains, email binding). `.assetsignore` keeps repo files off the public site
+- `_headers` — security headers and cache rules for the static files
+- `assets/fonts/` — self-hosted fonts (faster than Google Fonts, no visitor data sent to Google)
+- `assets/work/` — Work reel screenshots: `.jpg` originals plus WebP sizes made by `tools/optimise-images.py`
+- `404.html`, `robots.txt`, `sitemap.xml`, `assets/og.jpg` (link-preview image)
 - `docs/` — launch guide and pricing research
 - `assets/` — cut-circle S marks (construction drafts) and favicon
 

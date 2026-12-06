@@ -2,10 +2,16 @@
 // Static files are served by Cloudflare straight from the repo (see wrangler.jsonc).
 // Only POST /api/quote runs this code. It emails the enquiry to the inbox set
 // in the CONTACT_TO secret, using Cloudflare Email Routing (free).
+//
+// Bot defences, cheapest first: same-site check, per-IP rate limit, honeypot
+// field, too-fast-to-be-human timer, link-spam filter, then Cloudflare
+// Turnstile (only once the TURNSTILE_SECRET secret is set).
 import { EmailMessage } from 'cloudflare:email';
 
 const FROM = 'website@shorefirestudio.com';
 const LIMITS = { name: 100, business: 120, package: 60, contact: 160, message: 2000 };
+const MIN_FILL_MS = 2500;   // humans can't find the form and type in under 2.5 seconds
+const MAX_LINKS = 1;        // spam is full of links; a real enquiry rarely has more than one
 
 export default {
   async fetch(request, env) {
@@ -19,15 +25,40 @@ export default {
 };
 
 async function handleQuote(request, env) {
+  // Only accept posts sent by our own pages: the browser's Origin must match this site.
+  const origin = request.headers.get('origin') || '';
+  let sameSite = false;
+  try { sameSite = new URL(origin).host === new URL(request.url).host; } catch {}
+  if (!sameSite) {
+    console.log('Quote refused: origin', origin || '(none)');
+    return json({ ok: false, error: 'Forbidden' }, 403);
+  }
+
+  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  if (env.QUOTE_LIMIT) {
+    const { success } = await env.QUOTE_LIMIT.limit({ key: ip });
+    if (!success) return json({ ok: false, error: 'Too many requests' }, 429);
+  }
+
   let data;
   try { data = await request.json(); } catch { return json({ ok: false, error: 'Bad request' }, 400); }
-
-  // Honeypot: real visitors never see or fill this field. Pretend it worked.
-  if (data.website) return json({ ok: true });
 
   const f = {};
   for (const [k, max] of Object.entries(LIMITS)) f[k] = clean(data[k]).slice(0, max);
   if (!f.name || !f.contact) return json({ ok: false, error: 'Name and contact are required' }, 422);
+
+  // Silent traps: tell the bot it worked so it doesn't adapt, but send nothing.
+  const tooFast = !(Number(data.elapsed) >= MIN_FILL_MS);
+  const links = (Object.values(f).join(' ').match(/https?:\/\/|www\./gi) || []).length;
+  if (data.website || tooFast || links > MAX_LINKS) {
+    console.log('Quote dropped as spam', { honeypot: !!data.website, tooFast, links });
+    return json({ ok: true });
+  }
+
+  if (env.TURNSTILE_SECRET) {
+    const human = await verifyTurnstile(env.TURNSTILE_SECRET, data.token, ip);
+    if (!human) return json({ ok: false, error: 'Verification failed' }, 403);
+  }
 
   if (!env.CONTACT_TO || !env.MAILER) {
     console.error('Quote form not configured: set the CONTACT_TO secret and enable Email Routing');
@@ -70,6 +101,25 @@ async function handleQuote(request, env) {
     return json({ ok: false, error: 'Send failed' }, 502);
   }
   return json({ ok: true });
+}
+
+async function verifyTurnstile(secret, token, ip) {
+  if (!token || typeof token !== 'string') return false;
+  const body = new FormData();
+  body.append('secret', secret);
+  body.append('response', token);
+  body.append('remoteip', ip);
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
+    const out = await r.json();
+    if (!out.success) console.log('Turnstile rejected', out['error-codes']);
+    return out.success === true;
+  } catch (err) {
+    // Turnstile itself is unreachable: let the enquiry through rather than lose a customer.
+    // The other traps above still apply.
+    console.error('Turnstile check failed, allowing', err);
+    return true;
+  }
 }
 
 // Strip control characters (blocks header injection) and trim.
