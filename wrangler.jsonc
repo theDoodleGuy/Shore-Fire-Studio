@@ -19,6 +19,12 @@
     { "pattern": "shorefirestudio.com", "custom_domain": true },
     { "pattern": "www.shorefirestudio.com", "custom_domain": true }
   ],
+  // Preview builds (branches other than main) use these instead. A separate rate-limit
+  // namespace keeps preview traffic from counting against the live site's limit.
+  "previews": {
+    "send_email": [{ "name": "MAILER" }],
+    "ratelimits": [{ "name": "QUOTE_LIMIT", "namespace_id": "1002", "simple": { "limit": 3, "period": 60 } }]
+  },
   "observability": { "enabled": true }
   // Secrets set in the dashboard (never in this file):
   //   CONTACT_TO       = the inbox that receives quotes
