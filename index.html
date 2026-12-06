@@ -4,12 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shore Fire Studio — Websites that work. AI you'll actually use.</title>
-<meta name="description" content="Web design and AI mentoring for small businesses across Waterside and Southampton. Local sites, sure results.">
+<meta name="description" content="Web design and AI mentoring for small local businesses across the Waterside, the New Forest and Southampton. Fixed prices, face to face, live in weeks.">
 <meta name="theme-color" content="#FF3D00">
+<!-- Cloudflare Turnstile site key (public). Leave empty to switch the human check off. -->
+<meta name="turnstile-sitekey" content="">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800;900&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="canonical" href="https://shorefirestudio.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Shore Fire Studio">
+<meta property="og:title" content="Shore Fire Studio: websites that work, AI you'll actually use">
+<meta property="og:description" content="Web design and AI mentoring for small local businesses across the Waterside, the New Forest and Southampton.">
+<meta property="og:url" content="https://shorefirestudio.com/">
+<meta property="og:image" content="https://shorefirestudio.com/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Shore Fire Studio","url":"https://shorefirestudio.com/","image":"https://shorefirestudio.com/assets/og.jpg","logo":"https://shorefirestudio.com/assets/mark-on-light.svg","description":"Web design and AI mentoring for small local businesses across the Waterside, the New Forest and Southampton.","areaServed":[{"@type":"Place","name":"Waterside, Hampshire"},{"@type":"Place","name":"Hythe"},{"@type":"Place","name":"Totton"},{"@type":"Place","name":"Marchwood"},{"@type":"Place","name":"Fawley"},{"@type":"Place","name":"New Forest"},{"@type":"Place","name":"Southampton"}],"priceRange":"£95–£1,450","sameAs":["https://www.instagram.com/shorefirestudio","https://www.facebook.com/shorefirestudio"],"makesOffer":[{"@type":"Offer","name":"Launch website","price":"595","priceCurrency":"GBP","description":"A one-page website with contact form and Google Business Profile set-up."},{"@type":"Offer","name":"Showcase website","price":"1450","priceCurrency":"GBP","description":"Up to five pages with a project gallery you update from your phone."},{"@type":"Offer","name":"AI Kickstart mentoring","price":"495","priceCurrency":"GBP","description":"Three sessions to get AI doing real work in your business."},{"@type":"Offer","name":"AI Partner mentoring","price":"95","priceCurrency":"GBP","description":"Monthly AI mentoring and message support, per month."}]}</script>
+<link rel="preload" href="assets/fonts/unbounded-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -36,7 +49,7 @@
     <li><a href="#how"><span data-cut="block">How</span></a></li>
     <li><a href="#contact"><span data-cut="block">Hello</span></a></li>
   </ul>
-  <p class="menu-foot">hello@shorefirestudio.com</p>
+  <p class="menu-foot"><a data-mail>hello [at] shorefirestudio [dot] com</a></p>
 </nav>
 
 <main id="main">
@@ -164,7 +177,7 @@
   <div class="reel" aria-roledescription="carousel" aria-label="Recent work" tabindex="0">
     <div class="slides" aria-live="polite">
       <article class="slide is-on" data-i="0" aria-roledescription="slide" aria-label="1 of 5: Adams and Barford">
-        <div class="shot" aria-hidden="true"><div class="devices"><div class="dev dev-desk"><span class="dev-bar"><i></i><i></i><i></i></span><img src="assets/work/adams-d.jpg" alt="" decoding="async"></div><div class="dev dev-phone"><img src="assets/work/adams-m.jpg" alt="" decoding="async"></div></div></div>
+        <div class="shot" aria-hidden="true"><div class="devices"><div class="dev dev-desk"><span class="dev-bar"><i></i><i></i><i></i></span><picture><source type="image/webp" srcset="assets/work/adams-d-480.webp 480w, assets/work/adams-d-800.webp 800w, assets/work/adams-d-1200.webp 1200w" sizes="(max-width: 999px) 76vw, 41vw"><img src="assets/work/adams-d.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></picture></div><div class="dev dev-phone"><picture><source type="image/webp" srcset="assets/work/adams-m-210.webp 210w, assets/work/adams-m-420.webp 420w" sizes="(max-width: 999px) 22vw, 11vw"><img src="assets/work/adams-m.jpg" alt="" width="420" height="840" loading="lazy" decoding="async"></picture></div></div></div>
         <div class="w-text">
           <p class="w-meta">Builder · Hythe</p>
           <h3 class="w-name"><span data-cut="block">Adams &amp; Barford</span></h3>
@@ -173,7 +186,7 @@
         </div>
       </article>
       <article class="slide" data-i="1" aria-roledescription="slide" aria-label="2 of 5: Made Possible">
-        <div class="shot" aria-hidden="true"><div class="devices"><div class="dev dev-desk"><span class="dev-bar"><i></i><i></i><i></i></span><img src="assets/work/madepossible-d.jpg" alt="" decoding="async"></div><div class="dev dev-phone"><img src="assets/work/madepossible-m.jpg" alt="" decoding="async"></div></div></div>
+        <div class="shot" aria-hidden="true"><div class="devices"><div class="dev dev-desk"><span class="dev-bar"><i></i><i></i><i></i></span><picture><source type="image/webp" srcset="assets/work/madepossible-d-480.webp 480w, assets/work/madepossible-d-800.webp 800w, assets/work/madepossible-d-1200.webp 1200w" sizes="(max-width: 999px) 76vw, 41vw"><img src="assets/work/madepossible-d.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></picture></div><div class="dev dev-phone"><picture><source type="image/webp" srcset="assets/work/madepossible-m-210.webp 210w, assets/work/madepossible-m-420.webp 420w" sizes="(max-width: 999px) 22vw, 11vw"><img src="assets/work/madepossible-m.jpg" alt="" width="420" height="840" loading="lazy" decoding="async"></picture></div></div></div>
         <div class="w-text">
           <p class="w-meta">Maker · Waterside</p>
           <h3 class="w-name"><span data-cut="block">Made Possible</span></h3>
@@ -182,7 +195,7 @@
         </div>
       </article>
       <article class="slide" data-i="2" aria-roledescription="slide" aria-label="3 of 5: PROSE-7">
-        <div class="shot" aria-hidden="true"><div class="devices"><div class="dev dev-desk"><span class="dev-bar"><i></i><i></i><i></i></span><img src="assets/work/prose7-d.jpg" alt="" decoding="async"></div><div class="dev dev-phone"><img src="assets/work/prose7-m.jpg" alt="" decoding="async"></div></div></div>
+        <div class="shot" aria-hidden="true"><div class="devices"><div class="dev dev-desk"><span class="dev-bar"><i></i><i></i><i></i></span><picture><source type="image/webp" srcset="assets/work/prose7-d-480.webp 480w, assets/work/prose7-d-800.webp 800w, assets/work/prose7-d-1200.webp 1200w" sizes="(max-width: 999px) 76vw, 41vw"><img src="assets/work/prose7-d.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></picture></div><div class="dev dev-phone"><picture><source type="image/webp" srcset="assets/work/prose7-m-210.webp 210w, assets/work/prose7-m-420.webp 420w" sizes="(max-width: 999px) 22vw, 11vw"><img src="assets/work/prose7-m.jpg" alt="" width="420" height="840" loading="lazy" decoding="async"></picture></div></div></div>
         <div class="w-text">
           <p class="w-meta">Book · Satire</p>
           <h3 class="w-name"><span data-cut="block">PROSE-7</span></h3>
@@ -191,7 +204,7 @@
         </div>
       </article>
       <article class="slide" data-i="3" aria-roledescription="slide" aria-label="4 of 5: theDoodleGuy">
-        <div class="shot" aria-hidden="true"><div class="devices"><div class="dev dev-desk"><span class="dev-bar"><i></i><i></i><i></i></span><img src="assets/work/doodle-d.jpg" alt="" decoding="async"></div><div class="dev dev-phone"><img src="assets/work/doodle-m.jpg" alt="" decoding="async"></div></div></div>
+        <div class="shot" aria-hidden="true"><div class="devices"><div class="dev dev-desk"><span class="dev-bar"><i></i><i></i><i></i></span><picture><source type="image/webp" srcset="assets/work/doodle-d-480.webp 480w, assets/work/doodle-d-800.webp 800w, assets/work/doodle-d-1200.webp 1200w" sizes="(max-width: 999px) 76vw, 41vw"><img src="assets/work/doodle-d.jpg" alt="" width="1200" height="750" loading="lazy" decoding="async"></picture></div><div class="dev dev-phone"><picture><source type="image/webp" srcset="assets/work/doodle-m-210.webp 210w, assets/work/doodle-m-420.webp 420w" sizes="(max-width: 999px) 22vw, 11vw"><img src="assets/work/doodle-m.jpg" alt="" width="420" height="840" loading="lazy" decoding="async"></picture></div></div></div>
         <div class="w-text">
           <p class="w-meta">Blog · Newsletter</p>
           <h3 class="w-name"><span data-cut="block">theDoodleGuy</span></h3>
@@ -272,8 +285,9 @@
       <button type="submit" class="send"><span data-cut="block">Send it →</span></button>
       <p class="form-msg" role="status" aria-live="polite"></p>
     </div>
+    <div class="ts" id="ts"></div>
   </form>
-  <p class="c-alt">We reply within one working day with honest advice and a price. Rather email? <a href="mailto:hello@shorefirestudio.com">hello@shorefirestudio.com</a></p>
+  <p class="c-alt">We reply within one working day with honest advice and a price. Rather email? <a data-mail>hello [at] shorefirestudio [dot] com</a></p>
 </section>
 
 </main>
