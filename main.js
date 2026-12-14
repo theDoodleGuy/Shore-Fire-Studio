@@ -34,9 +34,18 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   // ---- 1. The cut: split every [data-cut] into a top and bottom half ----
+  // The four visual copies draw their text with CSS (content: attr(data-t)), so search
+  // engines and screen readers see each headline once, from the .sr span, not five times.
   $$('[data-cut]').forEach(el => {
-    const html = el.innerHTML, txt = el.textContent;
-    el.innerHTML = `<span class="sr">${txt}</span><span class="g1" aria-hidden="true">${html}</span><span class="g2" aria-hidden="true">${html}</span><span class="ct" aria-hidden="true">${html}</span><span class="cb" aria-hidden="true">${html}</span>`;
+    const txt = el.textContent;
+    const sr = document.createElement('span');
+    sr.className = 'sr'; sr.textContent = txt + ' ';   // trailing space keeps "Get" "found." as two words
+    const copies = ['g1', 'g2', 'ct', 'cb'].map(c => {
+      const s = document.createElement('span');
+      s.className = c; s.setAttribute('aria-hidden', 'true'); s.dataset.t = txt;
+      return s;
+    });
+    el.replaceChildren(sr, ...copies);
   });
 
   // ---- 2. Hero: clone the type layer for the water side ----
@@ -44,7 +53,9 @@
   const layerB = layerA.cloneNode(true);
   layerB.className = 'hero-layer b';
   layerB.setAttribute('aria-hidden', 'true');
-  layerB.querySelector('h1').removeAttribute('id');
+  // the copy is decoration: make it a div so the page keeps exactly one <h1>
+  const h1b = layerB.querySelector('h1'), hwb = document.createElement('div');
+  hwb.className = h1b.className; hwb.innerHTML = h1b.innerHTML; h1b.replaceWith(hwb);
   layerA.after(layerB);
 
   // Water glints
@@ -297,6 +308,7 @@
       if (!r.ok) throw new Error(r.status);
       form.reset(); $$('input', form).forEach(fit); fitSel();
       msg.textContent = `Thanks ${d.name.split(' ')[0]}, that's with us. We'll be in touch within one working day.`;
+      document.dispatchEvent(new CustomEvent('sf:lead', { detail: { package: d.package } }));
     } catch { mailto(d); }
     finally {
       send.disabled = false;

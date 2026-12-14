@@ -15,7 +15,9 @@ Storefront site for Shore Fire Studio: web design and AI mentoring for small bus
 - `_headers` — security headers and cache rules for the static files
 - `assets/fonts/` — self-hosted fonts (faster than Google Fonts, no visitor data sent to Google)
 - `assets/work/` — Work reel screenshots: `.jpg` originals plus WebP sizes made by `tools/optimise-images.py`
-- `404.html`, `robots.txt`, `sitemap.xml`, `assets/og.jpg` (link-preview image)
+- `analytics.js` — Google Analytics 4 behind a cookie banner (loads only after consent; set the ID in the `ga-id` meta tag)
+- `privacy.html` — privacy and cookies notice
+- `404.html`, `robots.txt`, `sitemap.xml`, `assets/og.jpg` (link-preview image), `assets/apple-touch-icon.png`
 - `docs/` — launch guide and pricing research
 - `assets/` — cut-circle S marks (construction drafts) and favicon
 

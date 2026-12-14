@@ -130,6 +130,42 @@ Bots caught by these are told "sent!" so they don't adapt, but nothing reaches y
 
 ---
 
+## 9. Google Search Console, Google Analytics and the www redirect (~30 min)
+
+### Search Console: how Google sees the site (free, no cookies)
+1. Go to https://search.google.com/search-console → **Add property** → **Domain** → `shorefirestudio.com`.
+2. Google shows a TXT record. Add it in Cloudflare: **shorefirestudio.com → DNS → Records → Add record**, type `TXT`, name `@`, content as shown → Save. Then click **Verify** in Google. Don't edit the existing SPF TXT record; this is a new, separate one.
+3. **Sitemaps** → submit `https://shorefirestudio.com/sitemap.xml`.
+4. **URL inspection** → `https://shorefirestudio.com/` → **Request indexing**.
+
+### Google Analytics 4: visitor stats, only with consent
+The site already has the code and a cookie banner. Nothing loads until a visitor clicks "That's fine", and the banner only appears once a Measurement ID is set.
+1. Go to https://analytics.google.com → **Start measuring** (or Admin → **Create → Account**). Account: `Shore Fire Studio`.
+2. Property: `shorefirestudio.com`, time zone **United Kingdom**, currency **GBP**. Business details: small, "Generate leads".
+3. Data stream: **Web**, URL `https://shorefirestudio.com`, name `Website`. Leave **Enhanced measurement** on.
+4. Copy the **Measurement ID** (starts `G-`).
+5. Put it in `index.html`, then commit and push to `main` (or ask Claude):
+   `<meta name="ga-id" content="G-XXXXXXXXXX">`
+6. In GA **Admin**:
+   - **Data collection and modification → Data collection**: leave **Google signals off**.
+   - **Data retention**: set to **14 months**.
+   - **Product links → Search Console links → Link**: choose the shorefirestudio.com property.
+7. Check it works: open the site in a private window, click "That's fine", and watch **Reports → Realtime** in GA.
+8. After your first real enquiry, the `generate_lead` event appears under **Admin → Events**. Mark it as a **key event**, so GA counts quote requests as conversions. Package button clicks are sent as `choose_package`.
+
+What visitors see: a small banner with "No thanks" and "That's fine". Their choice is remembered, and they can change it with **Cookie settings** in the footer. The privacy page (`/privacy.html`) explains it all. Read it and change anything that isn't true for you.
+
+### Redirect www to the main address
+At the moment, both `www.shorefirestudio.com` and `shorefirestudio.com` serve the site. A redirect makes Google treat them as one address.
+1. Cloudflare → **shorefirestudio.com → Rules → Redirect Rules → Create rule**. If it's offered, use the **"Redirect from WWW to root"** template.
+2. Settings: if the hostname equals `www.shorefirestudio.com`, use a dynamic redirect to `concat("https://shorefirestudio.com", http.request.uri.path)`, status **301**, preserve the query string.
+3. Deploy, then open `https://www.shorefirestudio.com/privacy.html`. It should land on `https://shorefirestudio.com/privacy.html`.
+
+### Optional: Bing
+Go to https://www.bing.com/webmasters → **Import from Google Search Console**. This takes about 2 minutes and also covers DuckDuckGo and ChatGPT search, which use Bing's index.
+
+---
+
 ## Later: content to add after launch
 
 The site launches without these. Here's what each needs.
