@@ -98,6 +98,17 @@ You're right that websites are easy to understand. That makes them your **front 
 | **AI Partner** (new) | **£95/month** | One hour a month (in person or a call) plus message support. For Kickstart graduates. |
 | Showcase + Kickstart bundle | **£1,795** | Saves £150 |
 
+### Update, December 2026: AI as an add-on
+
+The site no longer sells Kickstart or AI Partner as standalone packages. AI help is now:
+
+| Package | Price | What it is |
+|---|---|---|
+| **AI Boost** add-on | **+£195** | One 90-minute session added to a Launch or Showcase site: AI set up for quotes, emails and posts, plus templates. |
+| **Tailored** mentoring | No price shown ("Let's talk") | Starts with a free chat; mentoring designed around the client, priced once the need is clear. |
+
+The Kickstart and AI Partner numbers below are kept for reference. A Tailored plan can still land at around those prices.
+
 ### 4. The numbers
 
 **Full-time target mix, about £80k a year:**
