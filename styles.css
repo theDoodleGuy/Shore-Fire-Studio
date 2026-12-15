@@ -120,7 +120,7 @@ a:hover [data-cut].in>.cb,[data-cut].in:hover>.cb{transform:translateX(-.12em)}
 
 .menu{position:fixed;inset:0;z-index:55;background:rgba(3,9,18,.74);display:flex;justify-content:flex-end;align-items:flex-start}
 .menu[hidden]{display:none}
-.menu-sheet{position:relative;isolation:isolate;width:min(100%,460px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--mid);color:var(--paper);padding:112px var(--pad) 28px;box-shadow:0 24px 60px rgba(10,26,47,.35)}
+.menu-sheet{position:relative;isolation:isolate;width:min(100%,460px);height:100%;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--mid);color:var(--paper);padding:112px var(--pad) 28px;box-shadow:0 24px 60px rgba(10,26,47,.35)}
 /* waterline accent: an orange band behind the header, cut on the slant, then a thin aqua edge */
 .menu-sheet::before,.menu-sheet::after{content:"";position:absolute;left:0;right:0;top:0;z-index:-1;pointer-events:none}
 .menu-sheet::before{height:96px;background:var(--orange);clip-path:polygon(0 0,100% 0,100% 72%,0 100%)}
