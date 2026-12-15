@@ -39,21 +39,35 @@
 <header class="top">
   <a class="brand" href="#top" aria-label="Shore Fire Studio, back to top"><span class="lockup" aria-hidden="true"><svg class="lk-mark" viewBox="-170 -170 340 340"><g transform="rotate(-35)"><path d="M -100 0 A 100 100 0 0 1 100 0 Z" transform="translate(20,-6)"/><path d="M 100 0 A 100 100 0 0 1 -100 0 Z" transform="translate(-20,6)"/></g></svg><span class="lk-type"><span class="lk-word"><span class="t">Shore Fire</span><span class="b">Shore Fire</span></span><span class="lk-studio">Studio</span></span></span></a>
   <div class="top-r">
+    <nav class="top-nav" aria-label="Main">
+      <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#packages">Packages</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#how">How</a></li>
+        <li><a href="#contact">Hello</a></li>
+      </ul>
+    </nav>
     <a class="chip chip-fire hide-s" href="#contact">Get a quote</a>
     <button class="chip chip-ink" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
 </header>
 
-<!-- Full-screen menu, split on the waterline -->
-<nav id="menu" class="menu" aria-label="Main" hidden>
-  <ul>
-    <li><a href="#services"><span data-cut="block">Services</span></a></li>
-    <li><a href="#packages"><span data-cut="block">Packages</span></a></li>
-    <li><a href="#work"><span data-cut="block">Work</span></a></li>
-    <li><a href="#how"><span data-cut="block">How</span></a></li>
-    <li><a href="#contact"><span data-cut="block">Hello</span></a></li>
-  </ul>
-  <p class="menu-foot"><a data-mail>hello [at] shorefirestudio [dot] com</a></p>
+<!-- Phone and tablet menu: a compact sheet; the waterline is only a background accent -->
+<nav id="menu" class="menu" aria-label="Menu" hidden>
+  <div class="menu-sheet">
+    <ul class="menu-list">
+      <li><a href="#services"><span class="m-name">Services</span><span class="m-desc">Websites and AI mentoring</span></a></li>
+      <li><a href="#packages"><span class="m-name">Packages</span><span class="m-desc">Prices and what&rsquo;s included</span></a></li>
+      <li><a href="#work"><span class="m-name">Work</span><span class="m-desc">Recent projects</span></a></li>
+      <li><a href="#how"><span class="m-name">How</span><span class="m-desc">How a project runs</span></a></li>
+      <li><a href="#contact"><span class="m-name">Hello</span><span class="m-desc">Get a quote</span></a></li>
+    </ul>
+    <div class="menu-foot">
+      <a class="btn btn-fire" href="#contact">Get a quote</a>
+      <p>Or email <a data-mail>hello [at] shorefirestudio [dot] com</a></p>
+    </div>
+  </div>
 </nav>
 
 <main id="main">

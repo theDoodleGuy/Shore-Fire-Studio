@@ -220,19 +220,50 @@
     document.addEventListener('pointerover', e => cur.classList.toggle('hov', !!e.target.closest('a,button,summary,label,input,select,textarea,[role=button]')));
   }
 
-  // ---- 10. Menu ----
+  // ---- 10. Navigation ----
+  // Wide screens show the links in the header; phones and tablets open a compact sheet.
   const btn = $('#menuBtn'), menu = $('#menu');
-  const setMenu = open => {
+  const wide = matchMedia('(min-width: 1000px)');
+  const menuItems = () => [btn, ...$$('a[href], button', menu)];
+  const setMenu = (open, { refocus = true } = {}) => {
+    if (open === !menu.hidden) return;
     menu.hidden = !open; btn.setAttribute('aria-expanded', open); btn.textContent = open ? 'Close' : 'Menu';
     document.body.style.overflow = open ? 'hidden' : '';
-    $$('[data-cut]', menu).forEach((el, i) => {
-      el.classList.remove('in');
-      if (open) reveal(el, 80 + i * 70);
-    });
+    document.documentElement.classList.toggle('menu-open', open);
+    if (open) { const first = $('a[href]', menu); if (first) first.focus({ preventScroll: true }); }
+    else if (refocus) btn.focus({ preventScroll: true });
   };
   btn.addEventListener('click', () => setMenu(menu.hidden));
-  menu.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+  menu.addEventListener('click', e => {
+    if (e.target.closest('a')) setMenu(false);       // follow the link; the page glides there
+    else if (!e.target.closest('.menu-sheet')) setMenu(false);   // tap on the dimmed backdrop
+  });
+  addEventListener('keydown', e => {
+    if (menu.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); setMenu(false); return; }
+    if (e.key !== 'Tab') return;                       // keep Tab inside the open menu (and its Close button)
+    const items = menuItems(), i = items.indexOf(document.activeElement);
+    const next = i < 0 ? 0 : (i + (e.shiftKey ? -1 : 1) + items.length) % items.length;
+    e.preventDefault(); items[next].focus();
+  });
+  wide.addEventListener('change', () => { if (wide.matches) setMenu(false, { refocus: false }); });
+
+  // Mark the section you're in: the last linked section whose top has passed 40% of the screen.
+  const navLinks = $$('.top-nav a, .menu-list a');
+  const targets = [...new Set(navLinks.map(a => a.getAttribute('href')))].map(h => $(h)).filter(Boolean);
+  const markCurrent = () => {
+    let cur = null;
+    targets.forEach(t => { if (t.getBoundingClientRect().top <= innerHeight * 0.4) cur = t; });
+    navLinks.forEach(a => {
+      if (cur && a.getAttribute('href') === '#' + cur.id) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(markCurrent, { rootMargin: '0px 0px -60% 0px', threshold: [0, 1] });
+    targets.forEach(t => io.observe(t));
+  }
+  markCurrent();
 
   // ---- Strata: put each band's waterline exactly through its name ----
   const strata = $$('.stratum');
