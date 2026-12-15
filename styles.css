@@ -53,7 +53,7 @@ a:hover [data-cut].in>.cb,[data-cut].in:hover>.cb{transform:translateX(-.12em)}
 @keyframes jT{0%{transform:translateX(.22em) skewX(-14deg)}20%{transform:translateX(-.06em)}40%{transform:translateX(.3em) skewX(8deg)}60%{transform:translateX(.02em)}80%{transform:translateX(.14em) skewX(-6deg)}}
 @keyframes jB{0%{transform:translateX(-.18em) skewX(10deg)}20%{transform:translateX(.08em)}40%{transform:translateX(-.28em)}60%{transform:translateX(-.02em) skewX(-8deg)}80%{transform:translateX(-.12em)}}
 @keyframes spark{0%,40%,80%{opacity:1}20%,60%,100%{opacity:0}}
-.fire-half [data-cut],.menu [data-cut],.pk-h .indent{--g1:var(--paper)}
+.fire-half [data-cut],.pk-h .indent{--g1:var(--paper)}
 
 /* ---------- Type ---------- */
 .h2{font:900 clamp(52px,13vw,150px)/.86 var(--display);letter-spacing:-.045em;text-transform:uppercase;margin:0}
@@ -97,15 +97,55 @@ a:hover [data-cut].in>.cb,[data-cut].in:hover>.cb{transform:translateX(-.12em)}
 .chip-ink{background:var(--mid);color:var(--paper)}
 @media(max-width:600px){.hide-s{display:none}}
 
-/* ---------- Menu ---------- */
-.menu{position:fixed;inset:0;z-index:55;background:var(--mid);color:var(--paper);display:flex;flex-direction:column;justify-content:center;padding:100px var(--pad) 40px}
-.menu::before{content:"";position:absolute;inset:0;background:var(--orange);clip-path:polygon(0 0,100% 0,100% 18%,0 46%)}
+/* ---------- Navigation ----------
+   Wide screens: the five links sit in the header on a midnight bar, readable over
+   orange and navy alike; the current section is marked as you scroll.
+   Phones and tablets: a Menu button opens a compact sheet of links with one-line
+   descriptions. The waterline is only a background accent, never through the words. */
+.top-r{align-items:center}
+.top-nav{display:none}
+@media(min-width:1000px){
+  #menuBtn{display:none}
+  .top-nav{display:block;background:var(--mid);border-radius:4px;padding:4px}
+  .top-nav ul{list-style:none;margin:0;padding:0;display:flex;gap:2px}
+  .top-nav a{position:relative;display:flex;align-items:center;min-height:40px;padding:0 clamp(10px,1vw,16px);border-radius:3px;color:var(--paper);text-decoration:none;font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;transition:color .2s ease,background-color .2s ease}
+  .top-nav a::after{content:"";position:absolute;left:clamp(10px,1vw,16px);right:clamp(10px,1vw,16px);bottom:9px;height:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+  .top-nav a:hover{color:var(--aqua)}
+  .top-nav a:hover::after{transform:scaleX(1);background:var(--aqua)}
+  .top-nav a[aria-current]{color:var(--paper)}
+  .top-nav a[aria-current]::after{transform:scaleX(1);background:var(--orange)}
+  .top-nav a:focus-visible{outline:3px solid var(--sodium);outline-offset:-3px}
+}
+@media(min-width:1000px) and (max-width:1199px){.top-nav a{letter-spacing:.08em}}
+
+.menu{position:fixed;inset:0;z-index:55;background:rgba(3,9,18,.74);display:flex;justify-content:flex-end;align-items:flex-start}
 .menu[hidden]{display:none}
-.menu ul{position:relative;list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.menu li:nth-child(even){margin-left:clamp(40px,18vw,300px)}
-.menu a{text-decoration:none;font:900 clamp(44px,10vw,120px)/.95 var(--display);letter-spacing:-.04em;text-transform:uppercase}
-.menu a [data-cut]{--cb:var(--aqua)}
-.menu-foot{position:relative;margin:40px 0 0;font-weight:600;color:var(--muted-d)}
+.menu-sheet{position:relative;isolation:isolate;width:min(100%,460px);height:100%;max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:var(--mid);color:var(--paper);padding:112px var(--pad) 28px;box-shadow:0 24px 60px rgba(10,26,47,.35)}
+/* waterline accent: an orange band behind the header, cut on the slant, then a thin aqua edge */
+.menu-sheet::before,.menu-sheet::after{content:"";position:absolute;left:0;right:0;top:0;z-index:-1;pointer-events:none}
+.menu-sheet::before{height:96px;background:var(--orange);clip-path:polygon(0 0,100% 0,100% 72%,0 100%)}
+.menu-sheet::after{height:100px;background:var(--aqua);clip-path:polygon(0 96%,100% 69%,100% 72%,0 100%)}
+.menu-list{list-style:none;margin:0;padding:0}
+.menu-list li+li{border-top:1px solid rgba(255,248,238,.14)}
+.menu-list a{display:grid;gap:6px;min-height:72px;align-content:center;padding:12px 40px 12px 0;position:relative;text-decoration:none;color:var(--paper);border-radius:4px}
+.menu-list a::after{content:"";position:absolute;right:6px;top:50%;width:11px;height:11px;border:solid var(--muted-d);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg);transition:transform .25s var(--ease),border-color .25s ease}
+.m-name{font:900 clamp(26px,7.4vw,30px)/1 var(--display);letter-spacing:-.03em;text-transform:uppercase}
+.m-desc{font:400 15px/1.3 var(--sans);color:var(--muted-d)}
+.menu-list a:hover .m-name,.menu-list a[aria-current] .m-name{color:var(--orange)}
+.menu-list a:hover::after{border-color:var(--orange);transform:translate(4px,-50%) rotate(45deg)}
+.menu-list a[aria-current]::after{border-color:var(--orange)}
+.menu-list a:focus-visible{outline:3px solid var(--sodium);outline-offset:2px}
+.menu-foot{margin:22px 0 0;padding-top:22px;border-top:1px solid rgba(255,248,238,.14);display:grid;gap:16px}
+.menu-foot .btn{width:100%}
+.menu-foot p{margin:0;font-size:15px;color:var(--muted-d)}
+.menu-foot p a{color:var(--paper);font-weight:600;text-underline-offset:3px;overflow-wrap:anywhere}
+.menu:not([hidden]) .menu-sheet{animation:sheetIn .38s var(--ease) both}
+@keyframes sheetIn{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
+.menu-sheet{border-bottom:1px solid rgba(255,248,238,.14)}
+@media(min-width:601px){.menu-sheet{border-radius:0 0 0 6px;border-left:1px solid rgba(255,248,238,.14)}}
+/* the consent banner steps aside while the menu is open, and comes back when it closes */
+.menu-open .cookie{display:none}
+@media(prefers-reduced-motion:reduce){.menu:not([hidden]) .menu-sheet{animation:none}.top-nav a,.top-nav a::after,.menu-list a::after{transition:none}}
 
 /* ---------- HERO ---------- */
 .hero{--l:62%;--r:42%;height:var(--screen,100svh);min-height:640px;max-height:1100px;overflow:hidden;background:var(--orange);color:var(--mid)}
